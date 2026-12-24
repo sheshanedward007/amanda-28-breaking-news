@@ -1,20 +1,22 @@
-# The Royal Chronicle of Amanda — 28th Winter ✦
+# Flappy Amanda: Christmas Eve Edition 🧁🎄
 
-A mobile-first, zero-dependency mystical fantasy birthday web experience for Amanda (born Christmas Eve 1998, turning 28 on December 24), built purely with vanilla HTML, CSS, inline SVG, and JavaScript.
+A mobile-first, zero-dependency one-tap arcade browser game built for Amanda's 28th Birthday (Christmas Eve, December 24) using vanilla HTML5 Canvas, CSS, JavaScript, and the Web Audio API.
 
-## Features
+## Adding Amanda's Face Cutout
 
-- **Zero External Assets:** All 5 animated scenes, particle effects, and medieval fantasy music are rendered natively with CSS, inline SVG, Canvas, and the Web Audio API.
-- **Stage 1 — Volume Prompt & 8 Wax-Sealed Parchment Flaps:** Tap to break 8 Roman-numeral wax seals (`I`–`VIII`) and fill in the clues without peeking, unlocking **✨ Begin the Legend**.
-- **Stage 2 — 5-Scene Animated Storybook & Moving Subtitles:**
-  1. *The Starry Kingdom* — Twinkling stars, drifting mist, full moon, castle silhouette, and Christmas Eve snow.
-  2. *The Dragon's Lair* — Flapping SVG dragon silhouette, glowing ember eyes, flickering fire glow, and rising embers.
-  3. *The Knights & Quest* — Silhouetted knights, fluttering banners, enchanted sword aura, and floating runes.
-  4. *The Showdown* — Golden magic waves as the dragon retreats.
-  5. *The Royal Birthday Finale* — Illuminated castle, floating golden sky lanterns, and Canvas fireworks.
-- **Synthesized Fantasy Score & Deep Male Narrator:** Web Audio API cello drone + plucked harp/lute arpeggios in D Dorian/minor (shifting mood per scene and lifting into a warm D Major finale with chimes) paired with a calibrated deep male Web Speech API narrator and synced gold-highlighted subtitles.
-- **Interactive Touch Magic:** Tap anywhere on the animated stage to spawn glowing golden sparkles.
+1. Upload a transparent PNG cutout of Amanda's face to:
+   - `images/amanda-face.png`
+2. If you want to fine-tune the head size or alignment on the animated cartoon body, adjust the constants at the very top of `script.js`:
+   - `PLAYER_FACE_CUTOUT`
+   - `FACE_SCALE`
+   - `FACE_OFFSET_X`
+   - `FACE_OFFSET_Y`
 
-## Live Site
+*(If `images/amanda-face.png` isn't uploaded yet, the game automatically uses a cute illustrated smiley face fallback so you can play immediately.)*
 
-Hosted on GitHub Pages from the `main` branch root.
+## How to Play
+
+- **Tap anywhere** (or press `Space` / `↑` on desktop) to flap.
+- Dodge festive **Candy Cane pillars** and floating **2-in-1 Combined Birthday + Christmas Gift** boxes.
+- Collect **28 Golden Cupcakes** to trigger the birthday fireworks finale!
+- After 3 crashes, a **Chill Mode (Wider Gaps)** toggle unlocks on the crash screen.

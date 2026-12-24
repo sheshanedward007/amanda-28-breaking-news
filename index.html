@@ -2,329 +2,110 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090c1a" />
-  <title>The Royal Chronicle of Amanda — 28th Winter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1026" />
+  <title>Flappy Amanda: Christmas Eve Edition 🧁🎄</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
-  <!-- Magical Sparkles & Finale Fireworks Canvas -->
-  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <main class="game-shell">
+    <!-- Full-Viewport HTML5 Game Canvas -->
+    <canvas id="game-canvas" aria-label="Flappy Amanda Christmas Eve Arcade Game"></canvas>
 
-  <main class="app-shell">
-    <!-- =========================================================
-         VOLUME-UP MYSTICAL OVERLAY
-         ========================================================= -->
-    <div id="volume-overlay" class="volume-overlay" role="dialog" aria-modal="true" aria-labelledby="volume-title">
-      <div class="volume-card">
-        <div class="crest-sigil" aria-hidden="true">✦ XXIV • XII • MCMXCVIII ✦</div>
-        <div class="volume-icon" aria-hidden="true">🔊</div>
-        <h2 id="volume-title" class="volume-title">Raise Your Volume</h2>
-        <p class="volume-text">
-          A royal chronicle awaits with enchanted music &amp; live narration. Turn your sound up for the full experience.
-        </p>
-        <button id="unseal-btn" type="button" class="gold-cta-btn ripple-target">
-          Unseal the Chronicle
+    <!-- Top HUD -->
+    <header class="hud" aria-label="Game status">
+      <div class="hud-pill hud-score" aria-live="polite">
+        <span class="hud-icon" aria-hidden="true">🧁</span>
+        <span id="score-display">0 / 28</span>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-pill hud-best">
+          <span class="hud-best-label">BEST</span>
+          <span id="best-display">0</span>
+        </div>
+        <button id="sound-btn" type="button" class="hud-sound-btn" aria-label="Toggle sound" aria-pressed="false">
+          🔊
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- =========================================================
-         STAGE 1: WAX-SEALED PROPHECY FLAPS (NO PEEKING)
-         ========================================================= -->
-    <section id="stage-prophecy" class="stage stage-prophecy" aria-label="Wax-Sealed Prophecy">
-      <header class="scroll-header">
-        <div class="scroll-kicker">CHRISTMAS EVE • THE 28TH WINTER</div>
-        <h1 class="scroll-title">The Chronicle of Amanda</h1>
-        <p class="scroll-subtitle">
-          Break all <strong>8 wax seals</strong> below and inscribe your answers—no peeking at the legend that awaits!
-        </p>
+    <!-- Floating Milestone Toast -->
+    <div id="milestone-toast" class="milestone-toast" aria-live="polite" hidden></div>
 
-        <div class="progress-wrap" aria-live="polite">
-          <div class="progress-meta">
-            <span id="progress-label">0 / 8 SEALS BROKEN</span>
-            <span id="progress-status" class="status-badge">SEALED</span>
-          </div>
-          <div class="progress-track">
-            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
-          </div>
-        </div>
-      </header>
+    <!-- START SCREEN OVERLAY -->
+    <section id="overlay-start" class="overlay overlay-start" aria-label="Start screen">
+      <div class="start-top-card">
+        <div class="edition-tag">DEC 24 • 28TH BIRTHDAY RUN</div>
+        <h1 class="game-title">FLAPPY AMANDA</h1>
+        <p class="game-subtitle">Christmas Eve Edition</p>
+      </div>
 
-      <form id="prophecy-form" class="flaps-list" novalidate>
-        <!-- 8 Roman-numeral wax-sealed parchment flaps rendered by script.js -->
-      </form>
+      <!-- Transparent center window where Amanda bobs live on the Canvas -->
+      <div class="bobbing-spacer" aria-hidden="true"></div>
 
-      <footer class="prophecy-footer">
-        <button id="begin-legend-btn" type="button" class="gold-cta-btn begin-btn ripple-target" disabled>
-          ✨ Begin the Legend
+      <div class="start-bottom-card">
+        <p class="sound-hint">🔊 Sound On! Collect <strong>28 Golden Cupcakes</strong> to win.</p>
+        <button id="start-btn" type="button" class="arcade-btn">
+          Tap to Fly! 🚀
         </button>
-        <p id="unlock-hint" class="unlock-hint">Inscribe all 8 seals to awaken the chronicle</p>
-        <button id="autofill-btn" type="button" class="autofill-link">Auto-fill for testing</button>
-      </footer>
+        <p class="controls-note">Tap anywhere (or press Space / ↑) to flap</p>
+      </div>
     </section>
 
-    <!-- =========================================================
-         STAGE 2: ANIMATED FANTASY STORYBOOK + SUBTITLES + AUDIO
-         ========================================================= -->
-    <section id="stage-story" class="stage stage-story" aria-label="Animated Fantasy Chronicle" hidden>
-      <!-- Top ~60% Full-Bleed Cinematic Stage -->
-      <div id="cinema-stage" class="cinema-stage" aria-label="Interactive fantasy scene — tap for magical sparkles">
-        <!-- Chapter Badge -->
-        <div class="chapter-hud">
-          <span id="chapter-badge" class="chapter-badge">CHAPTER I • THE STARRY KINGDOM</span>
-          <span class="sparkle-tip">✨ Tap for magic</span>
-        </div>
+    <!-- CRASH / GAME OVER OVERLAY -->
+    <section id="overlay-crash" class="overlay overlay-modal" aria-label="Game over" hidden>
+      <div class="modal-card crash-card">
+        <div class="crash-emoji" aria-hidden="true">💥🎄</div>
+        <h2 class="modal-title">OOPS!</h2>
+        <p id="crash-message" class="crash-message">Ambush by a rogue candy cane!</p>
 
-        <!-- SCENE 1: THE STARRY KINGDOM -->
-        <div class="scene scene-1 is-active" data-scene="0" aria-hidden="false">
-          <div class="starfield"></div>
-          <div class="moon-glow"></div>
-          <div class="mist-layer mist-1"></div>
-          <div class="mist-layer mist-2"></div>
-          <div class="snowfall" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">CUPCAKES</span>
+            <span id="crash-score" class="stat-val">0 / 28</span>
           </div>
-          <svg class="scene-svg" viewBox="0 0 480 380" preserveAspectRatio="xMidYMax slice">
-            <defs>
-              <linearGradient id="s1Mountain" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#1e2752" />
-                <stop offset="100%" stop-color="#090c1a" />
-              </linearGradient>
-              <linearGradient id="s1Castle" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#141a36" />
-                <stop offset="100%" stop-color="#060812" />
-              </linearGradient>
-            </defs>
-            <!-- Distant mountains -->
-            <path d="M0 300 L85 215 L160 270 L255 190 L350 265 L430 210 L480 250 L480 380 L0 380 Z" fill="url(#s1Mountain)" opacity="0.75" />
-            <!-- Castle silhouette -->
-            <g fill="url(#s1Castle)">
-              <rect x="155" y="210" width="170" height="170" />
-              <rect x="130" y="185" width="38" height="195" />
-              <polygon points="124,185 149,130 174,185" />
-              <rect x="312" y="185" width="38" height="195" />
-              <polygon points="306,185 331,130 356,185" />
-              <rect x="218" y="145" width="44" height="235" />
-              <polygon points="210,145 240,80 270,145" />
-              <rect x="180" y="190" width="22" height="190" />
-              <polygon points="176,190 191,158 206,190" />
-              <rect x="278" y="190" width="22" height="190" />
-              <polygon points="274,190 289,158 304,190" />
-              <!-- Forefront hills -->
-              <path d="M0 325 Q120 285 240 320 T480 310 L480 380 L0 380 Z" fill="#070a16" />
-            </g>
-            <!-- Warm glowing castle windows -->
-            <g fill="#f5c451" class="castle-windows">
-              <rect x="236" y="162" width="8" height="14" rx="4" />
-              <rect x="236" y="192" width="8" height="14" rx="4" />
-              <rect x="145" y="205" width="7" height="12" rx="3" />
-              <rect x="327" y="205" width="7" height="12" rx="3" />
-              <rect x="190" y="232" width="7" height="11" rx="3" />
-              <rect x="282" y="232" width="7" height="11" rx="3" />
-              <rect x="225" y="260" width="30" height="42" rx="15" opacity="0.85" />
-            </g>
-          </svg>
-        </div>
-
-        <!-- SCENE 2: THE DRAGON'S LAIR -->
-        <div class="scene scene-2" data-scene="1" aria-hidden="true">
-          <div class="lair-glow"></div>
-          <div class="fire-breath-glow"></div>
-          <div class="embers-field" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span>
+          <div class="stat-box">
+            <span class="stat-label">BEST</span>
+            <span id="crash-best" class="stat-val">0</span>
           </div>
-          <svg class="scene-svg" viewBox="0 0 480 380" preserveAspectRatio="xMidYMax slice">
-            <!-- Craggy volcanic peaks -->
-            <path d="M0 380 L0 265 L75 220 L135 280 L215 235 L300 285 L395 210 L480 260 L480 380 Z" fill="#18080e" />
-            <path d="M0 380 L0 315 L120 290 L245 335 L370 285 L480 320 L480 380 Z" fill="#0b0408" />
-
-            <!-- Animated SVG Dragon Silhouette -->
-            <g class="dragon-rig" transform="translate(240, 175)">
-              <!-- Left Wing -->
-              <g class="dragon-wing-left">
-                <path d="M-12 -10 C-65 -95 -145 -85 -190 -30 C-150 -25 -125 0 -105 22 C-85 5 -65 12 -45 26 C-30 10 -20 12 -10 8 Z" fill="#0c0710" stroke="#7f1d1d" stroke-width="1.5" />
-              </g>
-              <!-- Right Wing -->
-              <g class="dragon-wing-right">
-                <path d="M12 -10 C65 -95 145 -85 190 -30 C150 -25 125 0 105 22 C85 5 65 12 45 26 C30 10 20 12 10 8 Z" fill="#0c0710" stroke="#7f1d1d" stroke-width="1.5" />
-              </g>
-              <!-- Body, Neck, Horns & Tail -->
-              <path d="M-18 8 C-26 35 -20 68 0 92 C16 112 42 115 62 96 C40 96 24 84 18 60 C24 38 22 18 14 4 L8 -32 L22 -52 L10 -44 L6 -58 L-4 -42 L-16 -56 L-12 -38 L-28 -30 L-10 -22 Z" fill="#09050c" stroke="#991b1b" stroke-width="1.2" />
-              <!-- Glowing Ember Eyes -->
-              <circle cx="-11" cy="-31" r="3" fill="#fbbf24" class="dragon-eye" />
-              <circle cx="3" cy="-31" r="3" fill="#fbbf24" class="dragon-eye" />
-            </g>
-          </svg>
         </div>
 
-        <!-- SCENE 3: THE KNIGHTS & QUEST -->
-        <div class="scene scene-3" data-scene="2" aria-hidden="true">
-          <div class="starfield"></div>
-          <div class="mist-layer mist-1"></div>
-          <div class="runes-field" aria-hidden="true">
-            <span>ᛟ</span><span>✦</span><span>ᚦ</span><span>✧</span><span>ᚱ</span><span>✦</span>
-          </div>
-          <div class="sword-aura"></div>
-          <svg class="scene-svg" viewBox="0 0 480 380" preserveAspectRatio="xMidYMax slice">
-            <!-- Misty mountain ridge -->
-            <path d="M0 300 L95 235 L205 275 L325 215 L430 260 L480 240 L480 380 L0 380 Z" fill="#171f42" />
-            <path d="M0 335 Q160 280 310 315 T480 300 L480 380 L0 380 Z" fill="#090d1f" />
+        <button id="retry-btn" type="button" class="arcade-btn">
+          Fly Again! 🧁
+        </button>
 
-            <!-- Silhouetted Knights & Fluttering Banners -->
-            <g fill="#070914">
-              <!-- Left Banner & Knight -->
-              <rect x="88" y="180" width="3" height="140" />
-              <path class="banner-wave" d="M91 182 Q120 174 142 190 Q120 202 91 206 Z" fill="#991b1b" />
-              <circle cx="112" cy="255" r="11" />
-              <path d="M98 268 L126 268 L132 325 L92 325 Z" />
-
-              <!-- Right Banner & Knight -->
-              <rect x="382" y="185" width="3" height="135" />
-              <path class="banner-wave" d="M385 187 Q415 178 436 194 Q414 206 385 210 Z" fill="#b45309" />
-              <circle cx="362" cy="258" r="11" />
-              <path d="M348 271 L376 271 L382 325 L342 325 Z" />
-
-              <!-- Central Heroine Silhouette holding Enchanted Weapon -->
-              <circle cx="240" cy="222" r="14" />
-              <path d="M222 238 L258 238 L272 325 L208 325 Z" />
-              <!-- Flowing cape -->
-              <path class="cape-wave" d="M224 242 Q185 278 168 322 L214 322 Z" fill="#1e1b4b" />
-            </g>
-
-            <!-- Glowing Enchanted Sword raised high -->
-            <g class="enchanted-sword">
-              <line x1="256" y1="242" x2="292" y2="148" stroke="#fef08a" stroke-width="5" stroke-linecap="round" />
-              <line x1="256" y1="242" x2="292" y2="148" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" />
-              <line x1="246" y1="224" x2="272" y2="234" stroke="#facc15" stroke-width="4" stroke-linecap="round" />
-            </g>
-          </svg>
-        </div>
-
-        <!-- SCENE 4: THE SHOWDOWN -->
-        <div class="scene scene-4" data-scene="3" aria-hidden="true">
-          <div class="showdown-flash"></div>
-          <div class="magic-wave wave-1"></div>
-          <div class="magic-wave wave-2"></div>
-          <div class="embers-field" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span>
-          </div>
-          <svg class="scene-svg" viewBox="0 0 480 380" preserveAspectRatio="xMidYMax slice">
-            <!-- Craggy battleground -->
-            <path d="M0 320 L140 295 L260 325 L380 290 L480 315 L480 380 L0 380 Z" fill="#090714" />
-
-            <!-- Heroine on left unleashing golden magic -->
-            <g fill="#0c0f24">
-              <circle cx="102" cy="242" r="13" />
-              <path d="M86 257 L118 257 L128 330 L76 330 Z" />
-              <path d="M114 266 L156 238" stroke="#fef08a" stroke-width="5" stroke-linecap="round" />
-            </g>
-
-            <!-- Golden beam surge -->
-            <path class="magic-beam" d="M156 238 Q230 205 315 170" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round" />
-
-            <!-- Dragon retreating on upper right -->
-            <g class="dragon-retreat" transform="translate(345, 145) scale(0.75)">
-              <path d="M-10 -5 C-55 -75 -115 -65 -145 -20 C-110 -15 -90 5 -75 20 C-55 5 -35 12 -15 10 Z" fill="#120814" stroke="#f59e0b" stroke-width="1.5" />
-              <path d="M10 -5 C55 -75 115 -65 145 -20 C110 -15 90 5 75 20 C55 5 35 12 15 10 Z" fill="#120814" stroke="#f59e0b" stroke-width="1.5" />
-              <path d="M-14 6 C-20 28 -15 55 0 74 C14 90 36 90 52 75 C32 76 18 65 14 45 C18 28 16 14 10 2 L4 -28 L16 -42 L4 -36 L-6 -44 L-12 -28 L-24 -22 L-8 -16 Z" fill="#0b050d" />
-              <circle cx="-8" cy="-24" r="3" fill="#fde047" />
-            </g>
-          </svg>
-        </div>
-
-        <!-- SCENE 5: THE ROYAL BIRTHDAY FINALE -->
-        <div class="scene scene-5" data-scene="4" aria-hidden="true">
-          <div class="starfield"></div>
-          <div class="finale-aurora"></div>
-          <!-- Floating Golden Sky Lanterns -->
-          <div class="lanterns-field" aria-hidden="true">
-            <span class="lantern"></span><span class="lantern"></span><span class="lantern"></span>
-            <span class="lantern"></span><span class="lantern"></span><span class="lantern"></span>
-            <span class="lantern"></span><span class="lantern"></span>
-          </div>
-          <svg class="scene-svg" viewBox="0 0 480 380" preserveAspectRatio="xMidYMax slice">
-            <defs>
-              <linearGradient id="s5Castle" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#27204d" />
-                <stop offset="100%" stop-color="#0b0a1c" />
-              </linearGradient>
-            </defs>
-            <!-- Illuminated Festive Castle -->
-            <g fill="url(#s5Castle)">
-              <rect x="145" y="205" width="190" height="175" />
-              <rect x="118" y="178" width="40" height="202" />
-              <polygon points="112,178 138,122 164,178" />
-              <rect x="322" y="178" width="40" height="202" />
-              <polygon points="316,178 342,122 368,178" />
-              <rect x="215" y="135" width="50" height="245" />
-              <polygon points="206,135 240,68 274,135" />
-              <path d="M0 330 Q120 295 240 322 T480 315 L480 380 L0 380 Z" fill="#090714" />
-            </g>
-            <!-- Golden Festival Lights -->
-            <g fill="#fde047" class="castle-windows">
-              <rect x="234" y="152" width="12" height="18" rx="6" />
-              <rect x="234" y="186" width="12" height="18" rx="6" />
-              <rect x="133" y="198" width="10" height="16" rx="5" />
-              <rect x="337" y="198" width="10" height="16" rx="5" />
-              <rect x="178" y="232" width="10" height="15" rx="5" />
-              <rect x="292" y="232" width="10" height="15" rx="5" />
-              <rect x="220" y="262" width="40" height="50" rx="20" />
-            </g>
-            <!-- Royal Crown Glow above Spire -->
-            <text x="240" y="54" text-anchor="middle" fill="#fde047" font-family="Cinzel, serif" font-size="22" font-weight="800" class="finale-crest">XXVIII</text>
-          </svg>
-        </div>
-
-        <!-- Chapter Progress Dots -->
-        <div id="scene-dots" class="scene-dots" aria-label="Story chapters">
-          <span class="dot is-active"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-        </div>
+        <!-- Appears automatically after 3 crashes -->
+        <label id="chill-mode-wrap" class="chill-toggle" hidden>
+          <input id="chill-mode-checkbox" type="checkbox" />
+          <span class="chill-slider" aria-hidden="true"></span>
+          <span class="chill-label">Chill Mode (Wider Gaps)</span>
+        </label>
       </div>
+    </section>
 
-      <!-- Lower ~40% Moving Subtitles + Compact Playback Controls -->
-      <div class="story-panel">
-        <div class="subtitle-stage" aria-live="polite">
-          <p id="subtitle-line" class="subtitle-line"></p>
-        </div>
+    <!-- VICTORY FINALE OVERLAY (AT 28 CUPCAKES) -->
+    <section id="overlay-victory" class="overlay overlay-victory" aria-label="Birthday victory celebration" hidden>
+      <!-- Open top area so Amanda does her happy victory dance on the Canvas amidst fireworks -->
+      <div class="victory-dance-spacer" aria-hidden="true"></div>
 
-        <!-- Finale Replay / Rewrite Banner (shown when legend completes) -->
-        <div id="finale-cta-wrap" class="finale-cta-wrap" hidden>
-          <button id="replay-rewrite-btn" type="button" class="gold-cta-btn ripple-target">
-            ✦ Replay / Rewrite the Legend
-          </button>
+      <div class="modal-card victory-card">
+        <div class="trophy-icon" aria-hidden="true">🏆🎂</div>
+        <h2 class="victory-title">🎉 HAPPY 28TH BIRTHDAY, AMANDA!</h2>
+        <div class="legend-badge">
+          Certified 1998 Legend • Survivor of Christmas Eve Birthdays
         </div>
-
-        <!-- Compact Thumb-Friendly Playback Controls -->
-        <div class="controls-bar">
-          <button id="play-pause-btn" type="button" class="ctrl-btn ctrl-primary ripple-target">
-            ⏸ Pause
-          </button>
-          <button id="mute-music-btn" type="button" class="ctrl-btn ripple-target" aria-pressed="false">
-            🎵 Music
-          </button>
-          <button id="mute-voice-btn" type="button" class="ctrl-btn ripple-target" aria-pressed="false">
-            🎙️ Voice
-          </button>
-          <button id="rewrite-mini-btn" type="button" class="ctrl-btn ripple-target" title="Rewrite the Legend">
-            ↺ Rewrite
-          </button>
-        </div>
+        <p id="victory-attempts" class="victory-stats">Completed in 1 attempt • 28 / 28 Cupcakes!</p>
+        <button id="play-again-btn" type="button" class="arcade-btn arcade-btn-gold">
+          Play Again 🎆
+        </button>
       </div>
     </section>
   </main>
 
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
