@@ -1,17 +1,20 @@
-# Amanda's 28th Birthday — Christmas Eve Breaking News 🎄🎂
+# The Royal Chronicle of Amanda — 28th Winter ✦
 
-A mobile-first, zero-dependency static birthday website built with vanilla HTML, CSS, and JavaScript.
+A mobile-first, zero-dependency mystical fantasy birthday web experience for Amanda (born Christmas Eve 1998, turning 28 on December 24), built purely with vanilla HTML, CSS, inline SVG, and JavaScript.
 
-## Adding Your Photos
+## Features
 
-To replace the styled TV static placeholders in the live broadcast feed, add these two images to the `images/` folder:
+- **Zero External Assets:** All 5 animated scenes, particle effects, and medieval fantasy music are rendered natively with CSS, inline SVG, Canvas, and the Web Audio API.
+- **Stage 1 — Volume Prompt & 8 Wax-Sealed Parchment Flaps:** Tap to break 8 Roman-numeral wax seals (`I`–`VIII`) and fill in the clues without peeking, unlocking **✨ Begin the Legend**.
+- **Stage 2 — 5-Scene Animated Storybook & Moving Subtitles:**
+  1. *The Starry Kingdom* — Twinkling stars, drifting mist, full moon, castle silhouette, and Christmas Eve snow.
+  2. *The Dragon's Lair* — Flapping SVG dragon silhouette, glowing ember eyes, flickering fire glow, and rising embers.
+  3. *The Knights & Quest* — Silhouetted knights, fluttering banners, enchanted sword aura, and floating runes.
+  4. *The Showdown* — Golden magic waves as the dragon retreats.
+  5. *The Royal Birthday Finale* — Illuminated castle, floating golden sky lanterns, and Canvas fireworks.
+- **Synthesized Fantasy Score & Deep Male Narrator:** Web Audio API cello drone + plucked harp/lute arpeggios in D Dorian/minor (shifting mood per scene and lifting into a warm D Major finale with chimes) paired with a calibrated deep male Web Speech API narrator and synced gold-highlighted subtitles.
+- **Interactive Touch Magic:** Tap anywhere on the animated stage to spawn glowing golden sparkles.
 
-1. `images/amanda.jpg` — Displayed on **Cam 1** with a slow Ken Burns zoom-in (*"FILE PHOTO: AMANDA (AGE 28) LOOKING SUSPICIOUSLY INNOCENT"*).
-2. `images/monkey.jpg` — Displayed on **Cam 2** with shaky-cam + `"LIVE HELICOPTER CAM"` overlay (*"EXCLUSIVE CCTV FOOTAGE: SUSPECT FLEEING THE SCENE AT HIGH SPEED"*).
+## Live Site
 
-## Project Structure
-
-- `index.html` — Stage 1 (Classified Press Briefing) and Stage 2 (Live Broadcast Reveal)
-- `style.css` — Mobile-first layout (`max-width: 480px`), 3D paper flap animations, Ken Burns & shaky-cam effects, scrolling news ticker
-- `script.js` — 2-image configuration at the top, interactive flaps, Web Audio API jingle, Web Speech API anchor narration, and canvas confetti
-- `images/` — Drop `amanda.jpg` and `monkey.jpg` here
+Hosted on GitHub Pages from the `main` branch root.
