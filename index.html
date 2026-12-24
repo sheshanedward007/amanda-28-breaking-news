@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>TOP SECRET: Amanda's 28th Birthday Press Briefing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- =========================================================
+         STAGE 1: CLASSIFIED HOLIDAY PRESS BRIEFING (NO PEEKING)
+         ========================================================= -->
+    <section id="stage-briefing" class="stage stage-briefing active" aria-label="Classified Holiday Press Briefing">
+      <header class="dossier-header">
+        <div class="top-secret-stamp">TOP SECRET • DEC 24</div>
+        <h1 class="dossier-title">CHRISTMAS EVE PRESS BRIEFING</h1>
+        <p class="dossier-subtitle">
+          Hey Amanda! Tap open all <strong>7 sealed flaps</strong> below and fill in the clues—no peeking at the broadcast!
+        </p>
+
+        <div class="progress-wrap" aria-live="polite">
+          <div class="progress-meta">
+            <span id="progress-label">0 / 7 CLUES COMPLETED</span>
+            <span id="progress-status" class="status-pill">CLASSIFIED</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </header>
+
+      <form id="madlibs-form" class="flaps-list" novalidate>
+        <!-- Flaps are rendered by script.js for clean 3D structure & accessibility -->
+      </form>
+
+      <footer class="briefing-footer">
+        <button id="go-live-btn" type="button" class="go-live-btn ripple-target" disabled>
+          <span class="live-dot-inline" aria-hidden="true"></span>
+          <span class="go-live-text">GO LIVE: BREAKING NEWS</span>
+        </button>
+        <p id="unlock-hint" class="unlock-hint">Complete all 7 flaps to unlock the live broadcast</p>
+        <button id="autofill-btn" type="button" class="autofill-link">Auto-fill for testing</button>
+      </footer>
+    </section>
+
+    <!-- =========================================================
+         STAGE 2: LIVE CHRISTMAS EVE NEWS BROADCAST REVEAL
+         ========================================================= -->
+    <section id="stage-broadcast" class="stage stage-broadcast" aria-label="Live Christmas Eve Breaking News Broadcast" hidden>
+      <!-- Top Broadcast Header -->
+      <header class="news-header">
+        <div class="news-header-top">
+          <div class="live-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            LIVE • DEC 24
+          </div>
+          <div class="channel-bug">W-AMA 28 NEWS • NORTH POLE BUREAU</div>
+        </div>
+        <div class="breaking-chyron">
+          <span class="chyron-tag">BREAKING NEWS</span>
+          <span class="chyron-headline">CHRISTMAS EVE BIRTHDAY SCANDAL ROCKS NORTH POLE</span>
+        </div>
+      </header>
+
+      <!-- 2-Image Ken Burns Broadcast Feed -->
+      <div class="tv-frame-wrap">
+        <div id="tv-screen" class="tv-screen" role="button" tabindex="0" aria-label="Tap to switch broadcast camera">
+          <div id="tv-media-layer" class="tv-media-layer">
+            <!-- Active image or TV static placeholder injected by script.js -->
+          </div>
+
+          <!-- Shaky-cam / Helicopter HUD Overlay (shown on Cam 2) -->
+          <div id="heli-hud" class="heli-hud" hidden>
+            <div class="hud-top">
+              <span class="hud-rec"><span class="rec-dot"></span> REC</span>
+              <span class="hud-cam-name">LIVE HELICOPTER CAM</span>
+            </div>
+            <div class="hud-crosshair" aria-hidden="true"></div>
+            <div class="hud-bottom">
+              <span id="hud-clock">DEC 24 • 28TH BDAY</span>
+              <span>ALT 420FT • ZOOM 4.2x</span>
+            </div>
+          </div>
+
+          <!-- Cam 1 Badge -->
+          <div id="studio-hud" class="studio-hud">
+            <span>CAM 1 • ARCHIVE</span>
+          </div>
+
+          <!-- Static Glitch Flash Overlay -->
+          <div id="static-flash" class="static-flash" aria-hidden="true"></div>
+
+          <!-- Lower-Third Caption -->
+          <div class="tv-caption-bar">
+            <p id="tv-caption" class="tv-caption"></p>
+          </div>
+        </div>
+
+        <!-- Touch Switch Cam Button -->
+        <button id="switch-cam-btn" type="button" class="switch-cam-btn ripple-target">
+          <span class="cam-icon" aria-hidden="true">📡</span>
+          <span>TAP TO ENHANCE / NEXT CAM</span>
+          <span id="cam-indicator" class="cam-indicator">1/2</span>
+        </button>
+
+        <!-- Anchor Voice Control Bar -->
+        <div id="voice-controls" class="voice-controls">
+          <div class="anchor-status">
+            <div id="voice-eq" class="voice-eq" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span id="voice-status-text">Anchor Narration</span>
+          </div>
+          <div class="voice-buttons">
+            <button id="mute-voice-btn" type="button" class="voice-btn ripple-target" aria-pressed="false">
+              Mute
+            </button>
+            <button id="replay-voice-btn" type="button" class="voice-btn voice-btn-primary ripple-target">
+              Replay Anchor
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mad Libs News Bulletin Script -->
+      <article class="bulletin-card">
+        <div class="bulletin-kicker">OFFICIAL NORTH POLE DISPATCH • AGE 28 SPECIAL</div>
+        <p id="bulletin-story" class="bulletin-story"></p>
+      </article>
+
+      <!-- Festive Birthday Card -->
+      <section class="birthday-card" aria-label="Birthday Wishes">
+        <div class="birthday-emoji" aria-hidden="true">🎄🎂🎁</div>
+        <h2 class="birthday-title">Happy 28th Birthday, Amanda!</h2>
+        <p class="birthday-note">(And yes, you deserve separate gifts.)</p>
+        <p class="confetti-hint">✨ Tap anywhere for extra birthday confetti ✨</p>
+        <button id="play-again-btn" type="button" class="play-again-btn ripple-target">
+          Play Again / Change Answers
+        </button>
+      </section>
+
+      <!-- Bottom Scrolling News Ticker -->
+      <div class="news-ticker" aria-label="Breaking News Ticker">
+        <div class="ticker-label">LIVE</div>
+        <div class="ticker-track">
+          <div class="ticker-content">
+            <span>BREAKING: AMANDA TURNS 28 ON CHRISTMAS EVE • SANTA CLAUS REPORTEDLY STRESSED BY DOUBLE-GIFT DEMANDS • EXPERTS WARN "THIS IS FOR BOTH YOUR BIRTHDAY AND CHRISTMAS" EXCUSES WILL RESULT IN IMMEDIATE PROSECUTION • 1998 CONFIRMED PEAK VINTAGE • SEPARATE WRAPPING PAPER MANDATED BY LAW • NORTH POLE ELVES DEMAND OVERTIME PAY •&nbsp;</span>
+            <span aria-hidden="true">BREAKING: AMANDA TURNS 28 ON CHRISTMAS EVE • SANTA CLAUS REPORTEDLY STRESSED BY DOUBLE-GIFT DEMANDS • EXPERTS WARN "THIS IS FOR BOTH YOUR BIRTHDAY AND CHRISTMAS" EXCUSES WILL RESULT IN IMMEDIATE PROSECUTION • 1998 CONFIRMED PEAK VINTAGE • SEPARATE WRAPPING PAPER MANDATED BY LAW • NORTH POLE ELVES DEMAND OVERTIME PAY •&nbsp;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
