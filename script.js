@@ -559,12 +559,14 @@ function speakBroadcastBeats(beats, onComplete) {
         if (session !== narrationSessionId) return;
         voiceEq.classList.remove("speaking");
         voiceStatusText.textContent = "Anchor Ready";
+        if (typeof onComplete === "function") onComplete();
       };
 
       window.speechSynthesis.speak(utterance);
     } catch (_) {
       voiceEq.classList.remove("speaking");
       voiceStatusText.textContent = "Anchor Ready";
+      if (typeof onComplete === "function") onComplete();
     }
   }
 
@@ -584,13 +586,7 @@ function showRockYoutubeFallback() {
   rockFinaleCard.classList.add("is-live");
 }
 
-function activateRockFinale() {
-  if (rockFinaleActivated) return;
-  rockFinaleActivated = true;
-  rockFinaleCard.classList.add("is-live");
-  rockStandbyNote.hidden = true;
-
-  // Attempt primary MP3 playback first; fall back to YouTube embed if missing/error
+function playRockAudioFile() {
   if (!rockAudioEl) {
     rockAudioEl = new Audio(ROCK_AUDIO_PATH);
     rockAudioEl.preload = "auto";
@@ -623,8 +619,6 @@ function activateRockFinale() {
   const playPromise = rockAudioEl.play();
   if (playPromise && typeof playPromise.catch === "function") {
     playPromise.catch(() => {
-      // If file failed to load, error event handles YouTube fallback;
-      // if autoplay was blocked on mobile, keep Play button ready.
       if (rockAudioEl.error || rockAudioEl.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
         showRockYoutubeFallback();
       } else {
@@ -633,6 +627,26 @@ function activateRockFinale() {
       }
     });
   }
+}
+
+function activateRockFinale() {
+  if (rockFinaleActivated) return;
+  rockFinaleActivated = true;
+  rockFinaleCard.classList.add("is-live");
+  rockStandbyNote.hidden = true;
+
+  // Check if audio/rock-birthday.mp3 exists; if not, immediately show YouTube embed
+  fetch(ROCK_AUDIO_PATH, { method: "HEAD" })
+    .then((res) => {
+      if (res.ok) {
+        playRockAudioFile();
+      } else {
+        showRockYoutubeFallback();
+      }
+    })
+    .catch(() => {
+      showRockYoutubeFallback();
+    });
 
   rockFinaleCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
