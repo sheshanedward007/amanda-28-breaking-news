@@ -78,8 +78,15 @@ const answers = {};
 let activeCamIndex = 0;
 let camIntervalId = null;
 let isVoiceMuted = false;
-let currentNarrationText = "";
+let currentNarrationBeats = [];
+let sharedAudioCtx = null;
+let selectedVoice = null;
+let narrationSessionId = 0;
+let narrationTimeoutId = null;
 let speechSupported = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+
+const volumeOverlay = document.getElementById("volume-overlay");
+const volumeConfirmBtn = document.getElementById("volume-confirm-btn");
 
 const stageBriefing = document.getElementById("stage-briefing");
 const stageBroadcast = document.getElementById("stage-broadcast");
@@ -108,6 +115,44 @@ const replayVoiceBtn = document.getElementById("replay-voice-btn");
 
 const bulletinStoryEl = document.getElementById("bulletin-story");
 const playAgainBtn = document.getElementById("play-again-btn");
+
+/* ==========================================================================
+   VOLUME-UP PROMPT & MOBILE AUDIO UNLOCK
+   ========================================================================== */
+function unlockAudioContext() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  try {
+    if (!sharedAudioCtx) {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume();
+    }
+    // Play a silent 1-sample buffer to fully unlock iOS Safari Web Audio
+    const buffer = sharedAudioCtx.createBuffer(1, 1, 22050);
+    const source = sharedAudioCtx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(sharedAudioCtx.destination);
+    source.start(0);
+    return sharedAudioCtx;
+  } catch (_) {
+    return null;
+  }
+}
+
+if (volumeConfirmBtn && volumeOverlay) {
+  volumeConfirmBtn.addEventListener("click", () => {
+    unlockAudioContext();
+    if (speechSupported) {
+      selectBestAnchorVoice();
+    }
+    volumeOverlay.classList.add("is-hidden");
+    setTimeout(() => {
+      volumeOverlay.hidden = true;
+    }, 320);
+  });
+}
 
 /* ==========================================================================
    TACTILE RIPPLE EFFECT
@@ -250,11 +295,10 @@ autofillBtn.addEventListener("click", () => {
    WEB AUDIO API: SYNTHESIZED BREAKING NEWS JINGLE
    ========================================================================== */
 function playBreakingNewsJingle() {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return;
+  const ctx = unlockAudioContext();
+  if (!ctx) return;
 
   try {
-    const ctx = new AudioCtx();
     const now = ctx.currentTime;
 
     // Punchy broadcast news rhythm (beeps + dramatic brassy chord)
@@ -289,46 +333,193 @@ function playBreakingNewsJingle() {
 }
 
 /* ==========================================================================
-   WEB SPEECH API: NEWS ANCHOR VOICE NARRATION
+   WEB SPEECH API: EXPRESSIVE MULTI-BEAT NEWS ANCHOR NARRATION
    ========================================================================== */
+function selectBestAnchorVoice() {
+  if (!speechSupported) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices || voices.length === 0) return null;
+
+  const englishVoices = voices.filter((v) => /^en/i.test(v.lang));
+  if (englishVoices.length === 0) return voices[0];
+
+  const priorityPatterns = [
+    /Natural/i,
+    /Neural/i,
+    /Enhanced/i,
+    /Google/i,
+    /Samantha/i,
+    /Daniel/i
+  ];
+
+  for (const pattern of priorityPatterns) {
+    const match =
+      englishVoices.find((v) => pattern.test(v.name) && /en-US/i.test(v.lang)) ||
+      englishVoices.find((v) => pattern.test(v.name));
+    if (match) {
+      selectedVoice = match;
+      return match;
+    }
+  }
+
+  selectedVoice =
+    englishVoices.find((v) => /en-US/i.test(v.lang)) || englishVoices[0];
+  return selectedVoice;
+}
+
 function setupVoiceUI() {
   if (!speechSupported) {
     voiceControls.hidden = true;
+    return;
+  }
+  selectBestAnchorVoice();
+  if ("onvoiceschanged" in window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = () => {
+      selectBestAnchorVoice();
+    };
   }
 }
 
-function speakBroadcast(text) {
-  if (!speechSupported || isVoiceMuted) return;
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.03;
-    utterance.pitch = 1.0;
+function stopBroadcastNarration() {
+  narrationSessionId += 1;
+  if (narrationTimeoutId) {
+    clearTimeout(narrationTimeoutId);
+    narrationTimeoutId = null;
+  }
+  if (speechSupported) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch (_) {
+      // Ignore
+    }
+  }
+  voiceEq.classList.remove("speaking");
+}
 
-    // Pick a crisp English voice if available
-    const voices = window.speechSynthesis.getVoices();
-    const preferred =
-      voices.find((v) => /en-US/i.test(v.lang) && /Google|Samantha|Alex|Natural/i.test(v.name)) ||
-      voices.find((v) => /en/i.test(v.lang));
-    if (preferred) utterance.voice = preferred;
+function buildNarrationBeats() {
+  const { nickname, object, celebrity, food, excuse, adjective, number } = answers;
 
-    utterance.onstart = () => {
-      voiceEq.classList.add("speaking");
-      voiceStatusText.textContent = "Anchor On Air";
-    };
-    utterance.onend = () => {
+  return [
+    {
+      // Urgent, slightly higher pitch for opening headline
+      text: "Breaking news! Live from the North Pole Bureau!",
+      pitch: 1.12,
+      rate: 1.06,
+      pauseAfter: 340
+    },
+    {
+      // Lower, deadpan serious tone for official details
+      text: "On Christmas Eve, Amanda — known to North Pole authorities as...",
+      pitch: 0.94,
+      rate: 0.96,
+      pauseAfter: 260
+    },
+    {
+      // Dramatic emphatic delivery on nickname
+      text: `${nickname}!`,
+      pitch: 1.08,
+      rate: 0.92,
+      pauseAfter: 320
+    },
+    {
+      // Deadpan serious lead-in
+      text: `celebrated turning 28 by teaming up with ${celebrity} to protest combined birthday and Christmas gifts.`,
+      pitch: 0.95,
+      rate: 0.97,
+      pauseAfter: 380
+    },
+    {
+      // Emphatic delivery on Mad Libs heist items
+      text: `Eyewitnesses say she hijacked a ${object}, and made off with ${number} servings of ${food}!`,
+      pitch: 1.08,
+      rate: 0.93,
+      pauseAfter: 400
+    },
+    {
+      // Swinging-monkey getaway reveal — cut straight to Cam 2 (images/monkey.jpg)
+      text: `She then swung away through the trees, as seen in this exclusive CCTV footage, after yelling, "${excuse}" at Santa's elves!`,
+      pitch: 1.08,
+      rate: 0.92,
+      pauseAfter: 380,
+      onStart: () => {
+        renderCamera(1, true);
+        startCamCycle();
+      }
+    },
+    {
+      // Deadpan official quote with emphatic adjective
+      text: `Officials are calling it the most ${adjective} Christmas Eve birthday in history.`,
+      pitch: 0.94,
+      rate: 0.95,
+      pauseAfter: 420
+    },
+    {
+      // Warm, upbeat birthday sign-off
+      text: "Happy 28th Birthday, Amanda! And yes, you definitely deserve separate gifts.",
+      pitch: 1.05,
+      rate: 1.0,
+      pauseAfter: 0
+    }
+  ];
+}
+
+function speakBroadcastBeats(beats) {
+  if (!speechSupported || isVoiceMuted || !beats || beats.length === 0) return;
+
+  stopBroadcastNarration();
+  const session = narrationSessionId;
+  const voice = selectedVoice || selectBestAnchorVoice();
+
+  function speakBeatAt(index) {
+    if (session !== narrationSessionId || isVoiceMuted) return;
+    if (index >= beats.length) {
       voiceEq.classList.remove("speaking");
       voiceStatusText.textContent = "Broadcast Complete";
-    };
-    utterance.onerror = () => {
+      return;
+    }
+
+    const beat = beats[index];
+    try {
+      const utterance = new SpeechSynthesisUtterance(beat.text);
+      utterance.pitch = beat.pitch;
+      utterance.rate = beat.rate;
+      if (voice) utterance.voice = voice;
+
+      utterance.onstart = () => {
+        if (session !== narrationSessionId) return;
+        voiceEq.classList.add("speaking");
+        voiceStatusText.textContent = "Anchor On Air";
+        if (typeof beat.onStart === "function") {
+          beat.onStart();
+        }
+      };
+
+      utterance.onend = () => {
+        if (session !== narrationSessionId || isVoiceMuted) return;
+        const delay = beat.pauseAfter || 0;
+        if (delay > 0) {
+          narrationTimeoutId = setTimeout(() => {
+            speakBeatAt(index + 1);
+          }, delay);
+        } else {
+          speakBeatAt(index + 1);
+        }
+      };
+
+      utterance.onerror = () => {
+        if (session !== narrationSessionId) return;
+        voiceEq.classList.remove("speaking");
+        voiceStatusText.textContent = "Anchor Ready";
+      };
+
+      window.speechSynthesis.speak(utterance);
+    } catch (_) {
       voiceEq.classList.remove("speaking");
       voiceStatusText.textContent = "Anchor Ready";
-    };
-
-    window.speechSynthesis.speak(utterance);
-  } catch (_) {
-    // Graceful fallback
+    }
   }
+
+  speakBeatAt(0);
 }
 
 muteVoiceBtn.addEventListener("click", (e) => {
@@ -337,11 +528,10 @@ muteVoiceBtn.addEventListener("click", (e) => {
   muteVoiceBtn.setAttribute("aria-pressed", String(isVoiceMuted));
   muteVoiceBtn.textContent = isVoiceMuted ? "Unmute" : "Mute";
 
-  if (isVoiceMuted && speechSupported) {
-    window.speechSynthesis.cancel();
-    voiceEq.classList.remove("speaking");
+  if (isVoiceMuted) {
+    stopBroadcastNarration();
     voiceStatusText.textContent = "Anchor Muted";
-  } else if (!isVoiceMuted) {
+  } else {
     voiceStatusText.textContent = "Anchor Ready";
   }
 });
@@ -351,7 +541,9 @@ replayVoiceBtn.addEventListener("click", (e) => {
   isVoiceMuted = false;
   muteVoiceBtn.setAttribute("aria-pressed", "false");
   muteVoiceBtn.textContent = "Mute";
-  speakBroadcast(currentNarrationText);
+  renderCamera(0, false);
+  startCamCycle();
+  speakBroadcastBeats(currentNarrationBeats);
 });
 
 /* ==========================================================================
@@ -450,7 +642,7 @@ function populateBroadcastStory() {
     Eyewitnesses say she hijacked a ${pill(object)}, made off with ${pill(number)} servings of ${pill(food)}, and swung away through the trees (as seen in exclusive CCTV footage) after yelling "${pill(excuse)}" at Santa's elves, in what officials are calling "the most ${pill(adjective)} Christmas Eve birthday in history."
   `;
 
-  currentNarrationText = `Breaking news from the North Pole Bureau! On Christmas Eve, Amanda, known to North Pole authorities as ${nickname}, celebrated turning 28 by teaming up with ${celebrity} to protest combined birthday and Christmas gifts. Eyewitnesses say she hijacked a ${object}, made off with ${number} servings of ${food}, and swung away through the trees, as seen in exclusive CCTV footage, after yelling "${excuse}" at Santa's elves, in what officials are calling the most ${adjective} Christmas Eve birthday in history. Happy 28th birthday, Amanda!`;
+  currentNarrationBeats = buildNarrationBeats();
 }
 
 /* ==========================================================================
@@ -466,19 +658,18 @@ goLiveBtn.addEventListener("click", () => {
   stageBroadcast.hidden = false;
   window.scrollTo({ top: 0, behavior: "instant" });
 
-  // Trigger audio, voice narration, camera cycle, and confetti right on tap
+  // Trigger audio, expressive voice narration, camera cycle, and confetti right on tap
   playBreakingNewsJingle();
-  speakBroadcast(currentNarrationText);
   renderCamera(0, false);
   startCamCycle();
+  speakBroadcastBeats(currentNarrationBeats);
   launchConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.35, 90);
 });
 
 playAgainBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   stopCamCycle();
-  if (speechSupported) window.speechSynthesis.cancel();
-  voiceEq.classList.remove("speaking");
+  stopBroadcastNarration();
 
   stageBroadcast.hidden = true;
   stageBriefing.hidden = false;

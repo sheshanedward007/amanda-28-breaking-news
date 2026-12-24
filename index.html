@@ -16,6 +16,23 @@
 
   <main class="app-shell">
     <!-- =========================================================
+         VOLUME-UP PROMPT OVERLAY (BEFORE STAGE 1)
+         ========================================================= -->
+    <div id="volume-overlay" class="volume-overlay" role="dialog" aria-modal="true" aria-labelledby="volume-title">
+      <div class="volume-card">
+        <div class="volume-badge">LIVE BROADCAST • AUDIO REQUIRED</div>
+        <div class="volume-icon" aria-hidden="true">🔊</div>
+        <h2 id="volume-title" class="volume-title">Turn Your Volume Up!</h2>
+        <p class="volume-text">
+          This is a live Christmas Eve broadcast—you'll want sound on for the breaking news jingle and live anchor report.
+        </p>
+        <button id="volume-confirm-btn" type="button" class="volume-confirm-btn ripple-target">
+          Volume's Up — Open Briefing
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
          STAGE 1: CLASSIFIED HOLIDAY PRESS BRIEFING (NO PEEKING)
          ========================================================= -->
     <section id="stage-briefing" class="stage stage-briefing active" aria-label="Classified Holiday Press Briefing">
