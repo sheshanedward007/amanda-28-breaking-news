@@ -1045,41 +1045,144 @@ body {
   box-shadow: 0 2px 6px rgba(250, 204, 21, 0.25);
 }
 
-/* Birthday Card */
-.birthday-card {
-  margin: 14px;
-  background: linear-gradient(145deg, #14532d, #0f172a 65%, #7f1d1d);
-  border: 1.5px solid rgba(250, 204, 21, 0.45);
+/* Special Live Feed Finale: The People's Champ */
+.rock-finale-card {
+  margin: 14px 14px 12px;
+  background: linear-gradient(155deg, #1e293b 0%, #0f172a 60%, #450a0a 100%);
+  border: 1.5px solid rgba(250, 204, 21, 0.5);
   border-radius: var(--radius-lg);
-  padding: 22px 18px;
+  padding: 18px 16px;
   text-align: center;
   box-shadow: var(--shadow-soft);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.birthday-emoji {
-  font-size: 2rem;
-  margin-bottom: 6px;
+.rock-finale-card.is-live {
+  border-color: var(--gold);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.22);
 }
 
-.birthday-title {
-  margin: 0 0 6px;
-  font-family: "Oswald", sans-serif;
-  font-size: 1.6rem;
+.rock-header {
+  margin-bottom: 12px;
+}
+
+.rock-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--crimson);
   color: #ffffff;
-  letter-spacing: 0.02em;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
 }
 
-.birthday-note {
-  margin: 0 0 12px;
-  font-size: 0.96rem;
-  font-weight: 600;
+.rock-title {
+  margin: 0;
+  font-family: "Oswald", sans-serif;
+  font-size: 1.55rem;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.rock-audio-box[hidden],
+.rock-youtube-box[hidden],
+.rock-standby-note[hidden] {
+  display: none;
+}
+
+.rock-soundwave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  margin: 10px 0;
+}
+
+.rock-soundwave span {
+  width: 5px;
+  height: 10px;
+  border-radius: 999px;
+  background: #64748b;
+  transition: background-color 0.2s ease;
+}
+
+.rock-soundwave.is-playing span {
+  background: var(--gold);
+  animation: rockWave 0.7s infinite ease-in-out alternate;
+}
+
+.rock-soundwave.is-playing span:nth-child(2) { animation-delay: 0.1s; }
+.rock-soundwave.is-playing span:nth-child(3) { animation-delay: 0.2s; }
+.rock-soundwave.is-playing span:nth-child(4) { animation-delay: 0.3s; }
+.rock-soundwave.is-playing span:nth-child(5) { animation-delay: 0.2s; }
+.rock-soundwave.is-playing span:nth-child(6) { animation-delay: 0.1s; }
+
+@keyframes rockWave {
+  from { height: 8px; }
+  to { height: 34px; }
+}
+
+.rock-play-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #facc15, #eab308);
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.rock-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #020617;
+  border: 1px solid #334155;
+  margin-bottom: 10px;
+}
+
+.rock-video-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.rock-caption {
+  margin: 6px 0 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
   color: #fde68a;
 }
 
+.rock-standby-note {
+  margin: 8px 0 12px;
+  font-size: 0.84rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+
 .confetti-hint {
-  margin: 0 0 18px;
+  margin: 10px 0 0;
   font-size: 0.78rem;
   color: #cbd5e1;
+}
+
+.finale-actions {
+  margin: 0 14px 16px;
 }
 
 .play-again-btn {

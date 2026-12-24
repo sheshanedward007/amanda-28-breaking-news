@@ -14,6 +14,11 @@ const BROADCAST_IMAGES = [
   }
 ];
 
+// Optional custom MP3 for Dwayne "The Rock" Johnson's birthday serenade.
+// If this file is not uploaded, the site automatically falls back to the YouTube embed below.
+const ROCK_AUDIO_PATH = "audio/rock-birthday.mp3";
+const ROCK_YOUTUBE_EMBED = "https://www.youtube.com/embed/aQs3KabHOBM?rel=0";
+
 /* ==========================================================================
    STAGE 1 CLUE DEFINITIONS
    ========================================================================== */
@@ -115,6 +120,17 @@ const replayVoiceBtn = document.getElementById("replay-voice-btn");
 
 const bulletinStoryEl = document.getElementById("bulletin-story");
 const playAgainBtn = document.getElementById("play-again-btn");
+
+const rockFinaleCard = document.getElementById("rock-finale-card");
+const rockAudioBox = document.getElementById("rock-audio-box");
+const rockSoundwave = document.getElementById("rock-soundwave");
+const rockAudioStatus = document.getElementById("rock-audio-status");
+const rockPlayBtn = document.getElementById("rock-play-btn");
+const rockYoutubeBox = document.getElementById("rock-youtube-box");
+const rockYoutubeIframe = document.getElementById("rock-youtube-iframe");
+const rockStandbyNote = document.getElementById("rock-standby-note");
+let rockAudioEl = null;
+let rockFinaleActivated = false;
 
 /* ==========================================================================
    VOLUME-UP PROMPT & MOBILE AUDIO UNLOCK
@@ -333,7 +349,7 @@ function playBreakingNewsJingle() {
 }
 
 /* ==========================================================================
-   WEB SPEECH API: EXPRESSIVE MULTI-BEAT NEWS ANCHOR NARRATION
+   WEB SPEECH API: CALIBRATED TV NEWS ANCHOR NARRATION
    ========================================================================== */
 function selectBestAnchorVoice() {
   if (!speechSupported) return null;
@@ -343,13 +359,15 @@ function selectBestAnchorVoice() {
   const englishVoices = voices.filter((v) => /^en/i.test(v.lang));
   if (englishVoices.length === 0) return voices[0];
 
+  // Prioritize crisp, lower-register / broadcast-style English voices
   const priorityPatterns = [
+    /Google US English/i,
+    /Google UK English Male/i,
+    /\bDaniel\b/i,
+    /\bAlex\b/i,
+    /\bAaron\b/i,
     /Natural/i,
-    /Neural/i,
-    /Enhanced/i,
-    /Google/i,
-    /Samantha/i,
-    /Daniel/i
+    /Neural/i
   ];
 
   for (const pattern of priorityPatterns) {
@@ -401,70 +419,100 @@ function buildNarrationBeats() {
 
   return [
     {
-      // Urgent, slightly higher pitch for opening headline
-      text: "Breaking news! Live from the North Pole Bureau!",
-      pitch: 1.12,
-      rate: 1.06,
-      pauseAfter: 340
+      // Opening alert: crisp & authoritative
+      text: "This is a Breaking News bulletin.",
+      pitch: 0.96,
+      rate: 1.08,
+      pauseAfter: 420
     },
     {
-      // Lower, deadpan serious tone for official details
-      text: "On Christmas Eve, Amanda — known to North Pole authorities as...",
-      pitch: 0.94,
-      rate: 0.96,
-      pauseAfter: 260
+      // Main anchor facts: lower broadcast baseline
+      text: "On Christmas Eve, North Pole authorities report that Amanda, known to officials as...",
+      pitch: 0.87,
+      rate: 1.05,
+      pauseAfter: 180
     },
     {
-      // Dramatic emphatic delivery on nickname
-      text: `${nickname}!`,
-      pitch: 1.08,
-      rate: 0.92,
-      pauseAfter: 320
+      // Mad Libs punchline: slower, firmer enunciation
+      text: `${nickname}.`,
+      pitch: 0.93,
+      rate: 0.95,
+      pauseAfter: 350
     },
     {
-      // Deadpan serious lead-in
-      text: `celebrated turning 28 by teaming up with ${celebrity} to protest combined birthday and Christmas gifts.`,
-      pitch: 0.95,
-      rate: 0.97,
-      pauseAfter: 380
+      // Main anchor facts
+      text: "celebrated turning 28 by teaming up with...",
+      pitch: 0.87,
+      rate: 1.05,
+      pauseAfter: 180
     },
     {
-      // Emphatic delivery on Mad Libs heist items
-      text: `Eyewitnesses say she hijacked a ${object}, and made off with ${number} servings of ${food}!`,
-      pitch: 1.08,
-      rate: 0.93,
-      pauseAfter: 400
+      // Celebrity reveal
+      text: `${celebrity}, to protest combined birthday and Christmas gifts.`,
+      pitch: 0.93,
+      rate: 0.95,
+      pauseAfter: 350
     },
     {
-      // Swinging-monkey getaway reveal — cut straight to Cam 2 (images/monkey.jpg)
-      text: `She then swung away through the trees, as seen in this exclusive CCTV footage, after yelling, "${excuse}" at Santa's elves!`,
-      pitch: 1.08,
-      rate: 0.92,
-      pauseAfter: 380,
+      // Heist setup
+      text: "Eyewitnesses say she hijacked a...",
+      pitch: 0.87,
+      rate: 1.05,
+      pauseAfter: 180
+    },
+    {
+      // Household object + number + 2 AM food
+      text: `${object}, and made off with ${number} servings of ${food}.`,
+      pitch: 0.93,
+      rate: 0.95,
+      pauseAfter: 350
+    },
+    {
+      // Swinging-monkey CCTV getaway line: deadpan low pitch + Cam 2 cut
+      text: "She then swung away through the trees, as seen in this exclusive CCTV footage, after yelling...",
+      pitch: 0.84,
+      rate: 1.02,
+      pauseAfter: 180,
       onStart: () => {
         renderCamera(1, true);
         startCamCycle();
       }
     },
     {
-      // Deadpan official quote with emphatic adjective
-      text: `Officials are calling it the most ${adjective} Christmas Eve birthday in history.`,
-      pitch: 0.94,
+      // Ridiculous excuse punchline
+      text: `"${excuse}" at Santa's elves.`,
+      pitch: 0.93,
       rate: 0.95,
-      pauseAfter: 420
+      pauseAfter: 350
     },
     {
-      // Warm, upbeat birthday sign-off
-      text: "Happy 28th Birthday, Amanda! And yes, you definitely deserve separate gifts.",
-      pitch: 1.05,
-      rate: 1.0,
-      pauseAfter: 0
+      // Official quote setup + dramatic adjective
+      text: "Officials are calling it the most...",
+      pitch: 0.87,
+      rate: 1.05,
+      pauseAfter: 180
+    },
+    {
+      text: `${adjective} Christmas Eve birthday in history.`,
+      pitch: 0.93,
+      rate: 0.95,
+      pauseAfter: 380
+    },
+    {
+      // Classic downward TV news sign-off handing off to The Rock
+      text: "That's the latest from the newsroom... we now go live to a special message.",
+      pitch: 0.82,
+      rate: 0.98,
+      pauseAfter: 450
     }
   ];
 }
 
-function speakBroadcastBeats(beats) {
-  if (!speechSupported || isVoiceMuted || !beats || beats.length === 0) return;
+function speakBroadcastBeats(beats, onComplete) {
+  if (!speechSupported || isVoiceMuted || !beats || beats.length === 0) {
+    if (typeof onComplete === "function") onComplete();
+    return;
+  }
 
   stopBroadcastNarration();
   const session = narrationSessionId;
@@ -475,14 +523,15 @@ function speakBroadcastBeats(beats) {
     if (index >= beats.length) {
       voiceEq.classList.remove("speaking");
       voiceStatusText.textContent = "Broadcast Complete";
+      if (typeof onComplete === "function") onComplete();
       return;
     }
 
     const beat = beats[index];
     try {
       const utterance = new SpeechSynthesisUtterance(beat.text);
-      utterance.pitch = beat.pitch;
-      utterance.rate = beat.rate;
+      utterance.pitch = beat.pitch ?? 0.88;
+      utterance.rate = beat.rate ?? 1.06;
       if (voice) utterance.voice = voice;
 
       utterance.onstart = () => {
@@ -522,6 +571,102 @@ function speakBroadcastBeats(beats) {
   speakBeatAt(0);
 }
 
+/* ==========================================================================
+   SPECIAL LIVE FEED FINALE: DWAYNE "THE ROCK" JOHNSON
+   ========================================================================== */
+function showRockYoutubeFallback() {
+  rockStandbyNote.hidden = true;
+  rockAudioBox.hidden = true;
+  rockYoutubeBox.hidden = false;
+  if (rockYoutubeIframe.src !== ROCK_YOUTUBE_EMBED) {
+    rockYoutubeIframe.src = ROCK_YOUTUBE_EMBED;
+  }
+  rockFinaleCard.classList.add("is-live");
+}
+
+function activateRockFinale() {
+  if (rockFinaleActivated) return;
+  rockFinaleActivated = true;
+  rockFinaleCard.classList.add("is-live");
+  rockStandbyNote.hidden = true;
+
+  // Attempt primary MP3 playback first; fall back to YouTube embed if missing/error
+  if (!rockAudioEl) {
+    rockAudioEl = new Audio(ROCK_AUDIO_PATH);
+    rockAudioEl.preload = "auto";
+
+    rockAudioEl.addEventListener("play", () => {
+      rockSoundwave.classList.add("is-playing");
+      rockPlayBtn.textContent = "⏸ Pause The Rock";
+      rockAudioStatus.textContent = "Now Playing: The People's Champ 🎸";
+    });
+
+    rockAudioEl.addEventListener("pause", () => {
+      rockSoundwave.classList.remove("is-playing");
+      rockPlayBtn.textContent = "▶ Play The Rock";
+    });
+
+    rockAudioEl.addEventListener("ended", () => {
+      rockSoundwave.classList.remove("is-playing");
+      rockPlayBtn.textContent = "↻ Replay The Rock";
+      rockAudioStatus.textContent = "Happy Birthday from The Rock! 🎸";
+    });
+
+    rockAudioEl.addEventListener("error", () => {
+      showRockYoutubeFallback();
+    });
+  }
+
+  rockAudioBox.hidden = false;
+  rockYoutubeBox.hidden = true;
+
+  const playPromise = rockAudioEl.play();
+  if (playPromise && typeof playPromise.catch === "function") {
+    playPromise.catch(() => {
+      // If file failed to load, error event handles YouTube fallback;
+      // if autoplay was blocked on mobile, keep Play button ready.
+      if (rockAudioEl.error || rockAudioEl.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+        showRockYoutubeFallback();
+      } else {
+        rockSoundwave.classList.remove("is-playing");
+        rockPlayBtn.textContent = "▶ Tap to Play The Rock 🎸";
+      }
+    });
+  }
+
+  rockFinaleCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function resetRockFinale() {
+  rockFinaleActivated = false;
+  rockFinaleCard.classList.remove("is-live");
+  rockStandbyNote.hidden = false;
+  rockAudioBox.hidden = true;
+  rockYoutubeBox.hidden = true;
+  rockYoutubeIframe.src = "";
+  rockSoundwave.classList.remove("is-playing");
+  if (rockAudioEl) {
+    try {
+      rockAudioEl.pause();
+      rockAudioEl.currentTime = 0;
+    } catch (_) {
+      // Ignore
+    }
+  }
+}
+
+if (rockPlayBtn) {
+  rockPlayBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!rockAudioEl) return;
+    if (rockAudioEl.paused) {
+      rockAudioEl.play().catch(() => showRockYoutubeFallback());
+    } else {
+      rockAudioEl.pause();
+    }
+  });
+}
+
 muteVoiceBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   isVoiceMuted = !isVoiceMuted;
@@ -541,9 +686,10 @@ replayVoiceBtn.addEventListener("click", (e) => {
   isVoiceMuted = false;
   muteVoiceBtn.setAttribute("aria-pressed", "false");
   muteVoiceBtn.textContent = "Mute";
+  resetRockFinale();
   renderCamera(0, false);
   startCamCycle();
-  speakBroadcastBeats(currentNarrationBeats);
+  speakBroadcastBeats(currentNarrationBeats, activateRockFinale);
 });
 
 /* ==========================================================================
@@ -652,17 +798,18 @@ goLiveBtn.addEventListener("click", () => {
   if (goLiveBtn.disabled) return;
 
   populateBroadcastStory();
+  resetRockFinale();
 
   // Switch stages
   stageBriefing.hidden = true;
   stageBroadcast.hidden = false;
   window.scrollTo({ top: 0, behavior: "instant" });
 
-  // Trigger audio, expressive voice narration, camera cycle, and confetti right on tap
+  // Trigger audio, calibrated anchor narration, camera cycle, and confetti right on tap
   playBreakingNewsJingle();
   renderCamera(0, false);
   startCamCycle();
-  speakBroadcastBeats(currentNarrationBeats);
+  speakBroadcastBeats(currentNarrationBeats, activateRockFinale);
   launchConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.35, 90);
 });
 
@@ -670,6 +817,7 @@ playAgainBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   stopCamCycle();
   stopBroadcastNarration();
+  resetRockFinale();
 
   stageBroadcast.hidden = true;
   stageBriefing.hidden = false;

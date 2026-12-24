@@ -153,16 +153,51 @@
         <p id="bulletin-story" class="bulletin-story"></p>
       </article>
 
-      <!-- Festive Birthday Card -->
-      <section class="birthday-card" aria-label="Birthday Wishes">
-        <div class="birthday-emoji" aria-hidden="true">🎄🎂🎁</div>
-        <h2 class="birthday-title">Happy 28th Birthday, Amanda!</h2>
-        <p class="birthday-note">(And yes, you deserve separate gifts.)</p>
+      <!-- Special Live Feed Finale: Dwayne "The Rock" Johnson -->
+      <section id="rock-finale-card" class="rock-finale-card" aria-label="Special Live Feed: The People's Champ">
+        <div class="rock-header">
+          <span class="rock-live-tag"><span class="pulse-dot" aria-hidden="true"></span> SPECIAL LIVE FEED</span>
+          <h2 class="rock-title">THE PEOPLE'S CHAMP</h2>
+        </div>
+
+        <!-- Primary Audio Mode (audio/rock-birthday.mp3) -->
+        <div id="rock-audio-box" class="rock-audio-box" hidden>
+          <div id="rock-soundwave" class="rock-soundwave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p id="rock-audio-status" class="rock-caption">Incoming birthday serenade from The Rock 🎸</p>
+          <button id="rock-play-btn" type="button" class="rock-play-btn ripple-target">
+            ▶ Play / Pause The Rock
+          </button>
+        </div>
+
+        <!-- Automatic YouTube Fallback Mode -->
+        <div id="rock-youtube-box" class="rock-youtube-box" hidden>
+          <div class="rock-video-wrap">
+            <iframe
+              id="rock-youtube-iframe"
+              title="Dwayne The Rock Johnson Singing Happy Birthday"
+              src=""
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <p class="rock-caption">Tap to hear The Rock's message 🎸</p>
+        </div>
+
+        <!-- Waiting state while anchor is still speaking -->
+        <p id="rock-standby-note" class="rock-standby-note">
+          Standing by for special live guest after the anchor's report...
+        </p>
+
         <p class="confetti-hint">✨ Tap anywhere for extra birthday confetti ✨</p>
+      </section>
+
+      <div class="finale-actions">
         <button id="play-again-btn" type="button" class="play-again-btn ripple-target">
           Play Again / Change Answers
         </button>
-      </section>
+      </div>
 
       <!-- Bottom Scrolling News Ticker -->
       <div class="news-ticker" aria-label="Breaking News Ticker">
